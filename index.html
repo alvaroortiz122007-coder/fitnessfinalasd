@@ -922,22 +922,18 @@
         <button onclick="document.getElementById('creatorConfigModal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold cursor-pointer">✕</button>
       </div>
 
-      <!-- Bloqueo por PIN -->
+      <!-- Acceso de creador mediante Supabase Auth -->
       <div id="creatorPinGate" class="p-6 sm:p-8 text-center space-y-4">
-        <div class="w-12 h-12 rounded-2xl bg-brand-navy text-brand-orange font-display font-black text-xl flex items-center justify-center mx-auto shadow">
-          🔒
-        </div>
+        <div class="w-12 h-12 rounded-2xl bg-brand-navy text-brand-orange font-display font-black text-xl flex items-center justify-center mx-auto shadow">🔐</div>
         <div class="max-w-sm mx-auto">
-          <h4 class="font-display font-black text-lg text-brand-navy">Zona Privada de Creadores</h4>
-          <p class="text-xs text-slate-600 mt-1">
-            Introduce vuestro PIN de equipo (<code class="px-1.5 py-0.5 rounded bg-slate-100 font-bold text-brand-navy"></code>, puedes cambiarlo dentro) para gestionar los 16 vídeos y enlaces de cobro.
-          </p>
+          <h4 class="font-display font-black text-lg text-brand-navy">Acceso de administración</h4>
+          <p class="text-xs text-slate-600 mt-1">Inicia sesión con una cuenta autorizada de Supabase. El PIN local ya no concede acceso a las subidas.</p>
         </div>
-        <form onsubmit="unlockCreatorPanel(event)" class="max-w-xs mx-auto flex gap-2">
-          <input id="creatorPinInput" type="password" inputmode="numeric" required placeholder="PIN (ej. 3030)" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-center font-mono text-sm font-bold focus:outline-none focus:border-brand-orange" />
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-orange hover:bg-brand-orangeDark text-white font-display font-extrabold text-xs uppercase tracking-wider cursor-pointer">
-            Entrar
-          </button>
+        <form onsubmit="unlockCreatorPanel(event)" class="max-w-xs mx-auto space-y-2">
+          <input id="creatorAdminEmail" type="email" required autocomplete="username" placeholder="Correo administrador" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+          <input id="creatorAdminPassword" type="password" required autocomplete="current-password" placeholder="Contraseña" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm"/>
+          <button type="submit" class="w-full px-5 py-2.5 rounded-xl bg-brand-orange hover:bg-brand-orangeDark text-white font-display font-extrabold text-xs uppercase tracking-wider">Iniciar sesión</button>
+          <p id="creatorAuthFeedback" class="text-xs text-red-600" role="status"></p>
         </form>
       </div>
 
@@ -1069,6 +1065,9 @@
     const SUPABASE_URL = 'https://thpfjqptwtnpjuzprzca.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_i9Tqy2EO0IGWdEUv_ZnJtQ_zmfRWQhq';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // Lista visible en el cliente para ocultar el panel a cuentas no autorizadas.
+    // La seguridad real debe aplicarse también mediante RLS en Supabase (SQL entregado aparte).
+    const ADMIN_EMAILS = ['vidaljuancanoruiz@gmail.com', 'alvaroortiz122007@gmail.com'];
 
     let currentSupabaseUser = null;
     let authActionMode = 'login';
@@ -2052,19 +2051,40 @@
       modal.classList.remove('hidden');
     }
 
-    function unlockCreatorPanel(e) {
+    async function unlockCreatorPanel(e) {
       e.preventDefault();
-      const entered = (document.getElementById('creatorPinInput').value || '').trim();
-      const savedPin = localStorage.getItem(ADMIN_PIN_STORAGE) || DEFAULT_CREATOR_PIN;
-      if (entered === savedPin) {
-        creatorPanelUnlocked = true;
-        document.getElementById('creatorPinGate').classList.add('hidden');
-        document.getElementById('creatorPanelBody').classList.remove('hidden');
-        renderAdminClipsManager();
-        showToast('🔓 Panel privado de Álex & D4rixz desbloqueado.');
-      } else {
-        showToast('❌ PIN incorrecto. Inténtalo de nuevo.');
+      const email = document.getElementById('creatorAdminEmail').value.trim().toLowerCase();
+      const password = document.getElementById('creatorAdminPassword').value;
+      const feedback = document.getElementById('creatorAuthFeedback');
+      feedback.textContent = '';
+      if (!ADMIN_EMAILS.includes(email)) {
+        feedback.textContent = 'Esta cuenta no está autorizada para administrar vídeos.';
+        return;
       }
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error || !data.user) {
+        feedback.textContent = 'No se pudo iniciar sesión. Comprueba las credenciales y que la cuenta esté confirmada.';
+        return;
+      }
+      if (!ADMIN_EMAILS.includes(String(data.user.email || '').toLowerCase())) {
+        await supabaseClient.auth.signOut();
+        feedback.textContent = 'Esta cuenta no está autorizada para administrar vídeos.';
+        return;
+      }
+      currentSupabaseUser = data.user;
+      creatorPanelUnlocked = true;
+      document.getElementById('creatorPinGate').classList.add('hidden');
+      document.getElementById('creatorPanelBody').classList.remove('hidden');
+      await loadSharedClipUrls();
+      renderAdminClipsManager();
+      showToast('Sesión de administración iniciada.');
+    }
+
+    async function loadSharedClipUrls() {
+      const { data, error } = await supabaseClient.from('clip_videos').select('clip_id, public_url');
+      if (error) { showToast('No se pudieron cargar los vídeos compartidos. Revisa la tabla clip_videos y sus permisos.'); return; }
+      (data || []).forEach(row => { if (row.clip_id && row.public_url) customClipUrls[row.clip_id] = row.public_url; });
+      refreshAllViewsAfterClipChange();
     }
 
     function updateCreatorPin() {
@@ -2103,14 +2123,14 @@
                   <div class="flex flex-wrap items-center justify-between gap-1">
                     <span class="font-display font-bold text-xs text-brand-navy">${item.name}</span>
                     <span class="text-[10px] font-semibold ${hasVideo ? 'text-emerald-600' : 'text-slate-400'}">
-                      ${isBlob ? '⚠️ Local (subir a /clips/ para publicar)' : hasVideo ? '✓ Activo en cascada' : 'Sin vídeo aún'}
+                      ${isBlob ? '⚠️ Vista local' : hasVideo ? '✓ Vídeo configurado' : 'Sin vídeo aún'}
                     </span>
                   </div>
                   <p class="text-[10px] text-slate-500">Se actualiza en: <strong>${item.impact}</strong></p>
                   <div class="flex items-center gap-1.5">
                     <input id="admin-clip-${item.id}" type="text" value="${isBlob ? '' : val}" placeholder="URL .mp4 o ./clips/${item.id}.mp4" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] font-mono focus:outline-none focus:border-brand-orange" />
                     <label class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-brand-navy font-display font-bold text-[10px] cursor-pointer shrink-0" title="Probar un archivo MP4 desde tu ordenador">
-                      📁 Subir MP4
+                      ☁️ Subir vídeo
                       <input type="file" accept="video/mp4,video/webm" onchange="handleLocalClipFile('${item.id}', this)" class="hidden" />
                     </label>
                   </div>
@@ -2122,14 +2142,24 @@
       `).join('');
     }
 
-    function handleLocalClipFile(clipId, inputEl) {
+    async function handleLocalClipFile(clipId, inputEl) {
       const file = inputEl.files && inputEl.files[0];
       if (!file) return;
-      const blobUrl = URL.createObjectURL(file);
-      customClipUrls[clipId] = blobUrl;
+      if (!currentSupabaseUser) { showToast('Inicia sesión como administrador antes de subir.'); return; }
+      if (!['video/mp4', 'video/webm'].includes(file.type)) { showToast('Formato no admitido. Usa MP4 o WebM.'); return; }
+      const safeName = `${clipId}-${Date.now()}.${file.type === 'video/webm' ? 'webm' : 'mp4'}`;
+      showToast('Subiendo vídeo a la nube…');
+      const { error: uploadError } = await supabaseClient.storage.from('videos').upload(safeName, file, { upsert: true, contentType: file.type });
+      if (uploadError) { showToast('Error al subir: ' + uploadError.message); return; }
+      const { data: urlData } = supabaseClient.storage.from('videos').getPublicUrl(safeName);
+      const publicUrl = urlData.publicUrl;
+      const { error: dbError } = await supabaseClient.from('clip_videos').upsert({ clip_id: clipId, public_url: publicUrl, updated_at: new Date().toISOString() }, { onConflict: 'clip_id' });
+      if (dbError) { showToast('El archivo subió, pero no se guardó su enlace: revisa la tabla y permisos.'); return; }
+      customClipUrls[clipId] = publicUrl;
       renderAdminClipsManager();
       refreshAllViewsAfterClipChange();
-      showToast(`🎬 Vista previa cargada para "${clipId}". Recuerda subir el archivo a /clips/${clipId}.mp4 al publicar.`);
+      showToast('Vídeo publicado y enlace compartido guardado.');
+      inputEl.value = '';
     }
 
     function autofillRelativeClipPaths() {
