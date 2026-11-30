@@ -22,10 +22,15 @@
             brand: {
               orange: '#F97316',
               orangeDark: '#EA580C',
-              navy: '#0F172A',
-              navyLight: '#1E293B',
+              navy: '#090D16',
+              navyLight: '#131B2E',
               surface: '#F8FAFC',
             }
+          },
+          boxShadow: {
+            'premium': '0 20px 50px -12px rgba(9, 13, 22, 0.08)',
+            'premium-hover': '0 25px 60px -12px rgba(9, 13, 22, 0.14)',
+            'glow-orange': '0 14px 35px -6px rgba(249, 115, 22, 0.42)',
           }
         }
       }
@@ -34,22 +39,55 @@
   <style>
     body {
       background-color: #F8FAFC;
-      color: #0F172A;
+      color: #090D16;
       overflow-x: hidden;
     }
     .glass-header {
-      background: rgba(248, 250, 252, 0.9);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
-    .dot-pattern {
-      background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
-      background-size: 20px 20px;
+    .hero-mesh {
+      background-color: #090D16;
+      background-image:
+        radial-gradient(at 85% 15%, rgba(249, 115, 22, 0.20) 0px, transparent 52%),
+        radial-gradient(at 15% 85%, rgba(30, 58, 138, 0.24) 0px, transparent 55%),
+        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
     }
-
+    .glass-dark-card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+    }
+    .bento-card {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
+    }
+    .bento-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 25px 60px -12px rgba(9, 13, 22, 0.12);
+    }
+    .btn-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-shimmer::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 50%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      transform: skewX(-20deg);
+      animation: shimmerSweep 3.8s infinite;
+    }
+    @keyframes shimmerSweep {
+      0%, 60% { left: -100%; }
+      100% { left: 160%; }
+    }
     @keyframes animPulseBadge {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.45; }
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.92); }
     }
     .live-dot { animation: animPulseBadge 1.6s ease-in-out infinite; }
 
@@ -65,11 +103,11 @@
   <div id="toastStack" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full px-4 sm:px-0 pointer-events-none"></div>
 
   <!-- 1) BARRA DE NAVEGACIÓN SUPERIOR STICKY -->
-  <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <a href="#top" onclick="switchAppView('landing')" class="flex items-center gap-2.5 group shrink-0">
-        <svg class="w-9 h-9 shrink-0 transition-transform group-hover:scale-105" viewBox="0 0 40 40" fill="none">
-          <rect width="40" height="40" rx="12" fill="#0F172A"/>
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-200/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-3">
+      <a href="#top" onclick="switchAppView('landing')" class="flex items-center gap-3 group shrink-0">
+        <svg class="w-10 h-10 shrink-0 transition-transform duration-300 group-hover:scale-105 drop-shadow-sm" viewBox="0 0 40 40" fill="none">
+          <rect width="40" height="40" rx="12" fill="#090D16"/>
           <path d="M8 27C12 16 19 12 31 12" stroke="#F97316" stroke-width="3.5" stroke-linecap="round"/>
           <circle cx="31" cy="12" r="3.5" fill="#F97316"/>
           <text x="20" y="29" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-weight="900" font-size="13">30D</text>
@@ -80,16 +118,22 @@
         </div>
       </a>
 
-      <nav id="landingNavLinks" class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
-        <a href="#como-funciona" class="hover:text-brand-navy transition">Cómo funciona</a>
-        <a href="#prueba-gratis" class="hover:text-brand-navy transition">Prueba Gratis 3 Días</a>
-        <a href="#temario" class="hover:text-brand-navy transition">Contenido</a>
+      <nav id="landingNavLinks" class="hidden md:flex items-center gap-7 text-[13px] font-semibold text-slate-600">
+        <a href="#por-que-funciona" class="hover:text-brand-navy transition">Por qué funciona</a>
+        <a href="#como-funciona" class="hover:text-brand-navy transition">El Sistema</a>
+        <a href="#prueba-gratis" class="hover:text-brand-navy transition flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-brand-orange"></span>
+          Prueba 3 Días Gratis
+        </a>
+        <a href="#temario" class="hover:text-brand-navy transition">Temario</a>
         <a href="#planes" class="hover:text-brand-navy transition">Planes</a>
-        <a href="#faq" class="hover:text-brand-navy transition">Dudas</a>
       </nav>
 
-      <div class="flex items-center gap-2">
-        <button id="toggleViewBtn" onclick="toggleAppView()" class="px-4 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-navyLight text-white font-display font-extrabold text-xs sm:text-sm shadow-sm transition flex items-center gap-2 cursor-pointer">
+      <div class="flex items-center gap-2.5">
+        <a href="#planes" class="hidden sm:inline-flex px-4 py-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-brand-orangeDark font-display font-extrabold text-xs transition">
+          Empezar Hoy
+        </a>
+        <button id="toggleViewBtn" onclick="toggleAppView()" class="px-4 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-navyLight text-white font-display font-extrabold text-xs sm:text-[13px] shadow-md shadow-slate-900/15 transition flex items-center gap-2 cursor-pointer">
           <span id="sessionIndicatorDot" class="w-2 h-2 rounded-full bg-brand-orange"></span>
           <span id="toggleViewBtnText">Área de Alumno</span>
         </button>
@@ -97,100 +141,111 @@
     </div>
   </header>
 
-  <!-- 2) VISTA PÚBLICA: LANDING PAGE DE VENTAS -->
+  <!-- 2) VISTA PÚBLICA: LANDING PAGE DE VENTAS HIGH-CONVERSION -->
   <main id="landingView">
 
-    <!-- HERO SECTION -->
-    <section id="top" class="dot-pattern pt-8 pb-14 sm:pt-14 sm:pb-20 border-b border-slate-200/80">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+    <!-- HERO SECTION OSCURO PREMIUM CON ALTO CONTRASTE -->
+    <section id="top" class="hero-mesh text-white pt-10 pb-16 sm:pt-16 sm:pb-24 border-b border-slate-800/80 relative overflow-hidden">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10">
         <div class="lg:col-span-7">
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-navy text-white text-[11px] sm:text-xs font-display font-extrabold tracking-wide mb-5 shadow-sm">
-            <span class="w-2 h-2 rounded-full bg-brand-orange"></span>
-            <span>SIN GIMNASIO · 10–15 MIN AL DÍA · PROGRESIÓN EN 4 SEMANAS</span>
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-orange-300 text-[11px] sm:text-xs font-display font-extrabold tracking-wide mb-6 backdrop-blur-md">
+            <span class="w-2 h-2 rounded-full bg-brand-orange live-dot"></span>
+            <span>MÉTODO 30D · 10–15 MIN/DÍA EN CASA · SIN GIMNASIO</span>
           </div>
 
-          <h1 class="font-display font-black text-3xl sm:text-5xl lg:text-[50px] text-brand-navy leading-[1.1] tracking-tight mb-5">
-            Muévete mejor en <span class="text-brand-orange">10–15 minutos al día</span>, sin gimnasio ni complicaciones.
+          <h1 class="font-display font-black text-3xl sm:text-5xl lg:text-[52px] text-white leading-[1.08] tracking-tight mb-6">
+            Quítate la rigidez de cuello y espalda en <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-amber-300">10–15 minutos al día</span>.
           </h1>
 
-          <p class="text-base sm:text-lg text-slate-600 leading-relaxed mb-7 max-w-2xl">
-            Un sistema progresivo de <strong class="text-brand-navy">30 días</strong> para soltar rigidez, mejorar tu postura y ganar fuerza básica en casa, con opción de continuidad mensual para mantener el hábito sin estancarte.
+          <p class="text-base sm:text-lg text-slate-300 leading-relaxed mb-8 max-w-2xl">
+            Si pasas horas sentado frente a pantallas y notas el cuerpo oxidado, no necesitas machacarte una hora en el gimnasio. Sigue una hoja de ruta guiada día a día de <strong class="text-white">30 días</strong> para soltar tensiones, corregir tu postura y ganar fuerza real en el salón de tu casa.
           </p>
 
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
-            <a href="#planes" class="px-6 py-4 rounded-2xl bg-brand-orange hover:bg-brand-orangeDark text-white font-display font-extrabold text-sm sm:text-base text-center shadow-lg shadow-orange-500/25 transition active:scale-95">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 mb-7">
+            <a href="#planes" class="btn-shimmer px-7 py-4 rounded-2xl bg-brand-orange hover:bg-brand-orangeDark text-white font-display font-extrabold text-sm sm:text-base text-center shadow-glow-orange transition active:scale-95">
               Empezar el Reto 30 Días →
             </a>
-            <a href="#prueba-gratis" class="px-6 py-4 rounded-2xl bg-white hover:bg-slate-100 text-brand-navy border-2 border-slate-200 font-display font-extrabold text-sm sm:text-base text-center transition">
-              Probar 3 Días Gratis
+            <a href="#prueba-gratis" class="px-7 py-4 rounded-2xl bg-white/10 hover:bg-white/15 text-white border border-white/15 font-display font-extrabold text-sm sm:text-base text-center backdrop-blur-md transition">
+              ▶ Probar Día 1 Gratis Ahora
             </a>
           </div>
 
-          <p class="text-xs text-slate-500 font-medium flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span>✓ Acceso inmediato desde móvil o PC</span>
-            <span>✓ Sin material ni pesas</span>
-            <span>✓ Adaptable si pasas horas sentado</span>
-          </p>
+          <!-- MICRO-PRUEBA DE CONFIANZA Y REDUCCIÓN DE FRICCIÓN -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-white/10 text-xs text-slate-300">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold shrink-0">✓</span>
+              <span><strong>0 € en material:</strong> solo tu cuerpo y una silla</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold shrink-0">✓</span>
+              <span><strong>3 niveles</strong> por movimiento (Suave a Intenso)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold shrink-0">✓</span>
+              <span><strong>Acceso inmediato</strong> desde móvil o PC</span>
+            </div>
+          </div>
         </div>
 
+        <!-- TARJETA GLASSMORPHISM DE HOJA DE RUTA -->
         <div class="lg:col-span-5">
-          <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-6 shadow-xl">
-            <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+          <div class="glass-dark-card rounded-3xl p-5 sm:p-7 shadow-2xl relative">
+            <div class="flex items-center justify-between pb-4 mb-5 border-b border-white/10">
               <div>
-                <span class="text-[11px] font-display font-extrabold uppercase tracking-wider text-brand-orange">Hoja de Ruta · 30 Días</span>
-                <h2 class="font-display font-black text-lg text-brand-navy">Progresión en 4 Semanas</h2>
+                <span class="text-[11px] font-display font-extrabold uppercase tracking-wider text-orange-400">Tu Hoja de Ruta · Mes 1</span>
+                <h2 class="font-display font-black text-lg sm:text-xl text-white">Progresión en 4 Semanas</h2>
               </div>
-              <span class="px-2.5 py-1 rounded-xl bg-orange-50 text-brand-orangeDark font-display font-extrabold text-xs">
+              <span class="px-3 py-1 rounded-xl bg-brand-orange/20 border border-brand-orange/40 text-orange-300 font-display font-extrabold text-xs">
                 10–15 min/día
               </span>
             </div>
 
-            <div class="space-y-2.5 mb-5">
-              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+            <div class="space-y-3 mb-6">
+              <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3">
                 <div>
-                  <p class="text-xs font-display font-extrabold text-brand-navy">Semana 1 · Toma de contacto</p>
-                  <p class="text-[11px] text-slate-500">Movilidad suave y control articular sin agujetas</p>
+                  <p class="text-xs font-display font-extrabold text-white">Semana 1 · Desbloqueo sin agujetas</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Cuello, espalda alta y caderas tras horas sentado</p>
                 </div>
-                <span class="text-[11px] font-bold text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shrink-0">8–10 min</span>
+                <span class="text-[11px] font-bold text-slate-200 bg-white/10 px-2.5 py-1 rounded-lg shrink-0">8–10 min</span>
               </div>
 
-              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+              <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3">
                 <div>
-                  <p class="text-xs font-display font-extrabold text-brand-navy">Semana 2 · Constancia y amplitud</p>
-                  <p class="text-[11px] text-slate-500">Mayor rango de movimiento y postura diaria</p>
+                  <p class="text-xs font-display font-extrabold text-white">Semana 2 · Constancia y amplitud</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Recupera rango limpio y postura natural sin tensión</p>
                 </div>
-                <span class="text-[11px] font-bold text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shrink-0">10–12 min</span>
+                <span class="text-[11px] font-bold text-slate-200 bg-white/10 px-2.5 py-1 rounded-lg shrink-0">10–12 min</span>
               </div>
 
-              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+              <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3">
                 <div>
-                  <p class="text-xs font-display font-extrabold text-brand-navy">Semana 3 · Progresión suave</p>
-                  <p class="text-[11px] text-slate-500">Pausas isométricas y estabilidad funcional</p>
+                  <p class="text-xs font-display font-extrabold text-white">Semana 3 · Estabilidad y fuerza base</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Pausas isométricas, glúteo y faja abdominal</p>
                 </div>
-                <span class="text-[11px] font-bold text-brand-orange bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-200 shrink-0">12–15 min</span>
+                <span class="text-[11px] font-bold text-orange-300 bg-brand-orange/20 px-2.5 py-1 rounded-lg border border-brand-orange/30 shrink-0">12–15 min</span>
               </div>
 
-              <div class="p-3 rounded-2xl bg-brand-navy text-white flex items-center justify-between gap-2">
+              <div class="p-3.5 rounded-2xl bg-gradient-to-r from-brand-orange to-orange-600 text-white flex items-center justify-between gap-3 shadow-lg shadow-orange-500/20">
                 <div>
-                  <p class="text-xs font-display font-extrabold text-white">Semana 4 · Consolidación real</p>
-                  <p class="text-[11px] text-slate-300">Rutinas fluidas y hábito automático fijado</p>
+                  <p class="text-xs font-display font-extrabold text-white">Semana 4 · Hábito automático fijado</p>
+                  <p class="text-[11px] text-orange-100 mt-0.5">Sesiones fluidas + salto opcional al Plan Anual</p>
                 </div>
-                <span class="text-[11px] font-bold bg-brand-orange text-white px-2.5 py-1 rounded-lg shrink-0">12–15 min</span>
+                <span class="text-[11px] font-black bg-black/25 text-white px-2.5 py-1 rounded-lg shrink-0">Día 30 ✓</span>
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-slate-100 text-center">
-              <div class="bg-slate-50 rounded-2xl p-2.5">
-                <p class="font-display font-black text-lg text-brand-navy">30</p>
-                <p class="text-[11px] font-semibold text-slate-500">Sesiones guiadas</p>
+            <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-white/10 text-center">
+              <div class="bg-white/5 rounded-2xl p-3">
+                <p class="font-display font-black text-xl text-white">30</p>
+                <p class="text-[11px] font-semibold text-slate-400">Días guiados</p>
               </div>
-              <div class="bg-slate-50 rounded-2xl p-2.5">
-                <p class="font-display font-black text-lg text-brand-orange">0</p>
-                <p class="text-[11px] font-semibold text-slate-500">Material necesario</p>
+              <div class="bg-white/5 rounded-2xl p-3">
+                <p class="font-display font-black text-xl text-orange-400">7 min</p>
+                <p class="text-[11px] font-semibold text-slate-400">Modo día malo</p>
               </div>
-              <div class="bg-slate-50 rounded-2xl p-2.5">
-                <p class="font-display font-black text-lg text-brand-navy">12</p>
-                <p class="text-[11px] font-semibold text-slate-500">Meses plan anual</p>
+              <div class="bg-white/5 rounded-2xl p-3">
+                <p class="font-display font-black text-xl text-white">12</p>
+                <p class="text-[11px] font-semibold text-slate-400">Meses de club</p>
               </div>
             </div>
           </div>
@@ -198,52 +253,123 @@
       </div>
     </section>
 
-    <!-- SECCIÓN: CÓMO FUNCIONA -->
+    <!-- NUEVA SECCIÓN DE VENTAS: POR QUÉ FALLAN LOS MÉTODOS TRADICIONALES VS MÉTODO 30D -->
+    <section id="por-que-funciona" class="py-16 sm:py-20 bg-brand-surface border-b border-slate-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="inline-block text-xs font-display font-extrabold uppercase tracking-wider text-brand-orange bg-orange-50 border border-orange-200 px-3 py-1 rounded-full mb-3">
+            Diseñado para la vida real
+          </span>
+          <h2 class="font-display font-black text-2xl sm:text-4xl text-brand-navy tracking-tight mb-3">
+            Por qué este sistema sí se mantiene cuando otros se abandonan en la semana 2
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base">
+            El problema nunca fue tu falta de voluntad, sino intentar encajar rutinas largas e improvisadas en una agenda real.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- COLUMNA PROBLEMA -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <div class="flex items-center gap-3 mb-5">
+              <span class="w-9 h-9 rounded-xl bg-red-50 text-red-600 font-display font-black flex items-center justify-center">✕</span>
+              <h3 class="font-display font-extrabold text-lg text-slate-700">Lo que suele pasar con vídeos sueltos</h3>
+            </div>
+            <ul class="space-y-3.5 text-sm text-slate-600">
+              <li class="flex items-start gap-3">
+                <span class="text-red-500 font-bold mt-0.5">✕</span>
+                <span>Pierdes 15 minutos buscando qué rutina hacer hoy y terminas no haciendo nada.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="text-red-500 font-bold mt-0.5">✕</span>
+                <span>Empiezas demasiado fuerte, acabas con agujetas o molestias y lo dejas a los 4 días.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="text-red-500 font-bold mt-0.5">✕</span>
+                <span>Nadie te avisa del <strong>error técnico</strong> que hace que cargues el cuello o la lumbar.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="text-red-500 font-bold mt-0.5">✕</span>
+                <span>Un día tienes poco tiempo, rompes la racha y sientes que ya has fracasado.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- COLUMNA SOLUCIÓN MÉTODO 30D -->
+          <div class="bg-brand-navy text-white rounded-3xl border-2 border-brand-orange p-6 sm:p-8 shadow-premium">
+            <div class="flex items-center gap-3 mb-5">
+              <span class="w-9 h-9 rounded-xl bg-brand-orange text-white font-display font-black flex items-center justify-center">✓</span>
+              <h3 class="font-display font-extrabold text-lg text-white">Cómo lo resuelve el Método 30D</h3>
+            </div>
+            <ul class="space-y-3.5 text-sm text-slate-200">
+              <li class="flex items-start gap-3">
+                <span class="text-brand-orange font-bold mt-0.5">✓</span>
+                <span><strong>Cero decisiones:</strong> abres tu panel, pulsas el día que toca y sabes exactamente qué hacer.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="text-brand-orange font-bold mt-0.5">✓</span>
+                <span><strong>Progresión inteligente:</strong> empiezas con 8–10 min suaves y subes sin impacto articular.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="text-brand-orange font-bold mt-0.5">✓</span>
+                <span><strong>Corrección visual inmediata:</strong> cada ejercicio marca el error típico y su variante fácil.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="text-brand-orange font-bold mt-0.5">✓</span>
+                <span><strong>Comodín "Día malo 7 min":</strong> incluso en tu peor día salvas la racha en 7 minutos.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN: CÓMO FUNCIONA (BENTO GRID) -->
     <section id="como-funciona" class="py-16 sm:py-20 bg-white border-b border-slate-200/80">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <div class="max-w-2xl mb-10">
+        <div class="max-w-2xl mb-12">
           <span class="inline-block text-xs font-display font-extrabold uppercase tracking-wider text-brand-orange bg-orange-50 border border-orange-200 px-3 py-1 rounded-full mb-3">
-            Cómo funciona el sistema modular
+            Arquitectura de cada sesión
           </span>
           <h2 class="font-display font-black text-2xl sm:text-4xl text-brand-navy tracking-tight mb-3">
             Cada día sigue una estructura clara de 3 bloques
           </h2>
           <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-            No necesitas vídeos eternos de 45 minutos ni improvisar qué hacer cada mañana. Cada sesión está diseñada para entrar, entrenar con buena técnica y seguir con tu día.
+            Entras, entrenas con buena técnica usando el temporizador integrado y sigues con tu día sintiéndote más ligero.
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-14">
-          <div class="rounded-3xl bg-brand-surface border border-slate-200 p-6">
-            <div class="w-10 h-10 rounded-2xl bg-brand-navy text-white font-display font-black text-sm flex items-center justify-center mb-4">01</div>
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="font-display font-extrabold text-lg text-brand-navy">Calentamiento</h3>
-              <span class="text-xs font-bold text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200">2 min</span>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bento-card rounded-3xl bg-brand-surface border border-slate-200 p-7">
+            <div class="flex items-center justify-between mb-5">
+              <div class="w-11 h-11 rounded-2xl bg-brand-navy text-white font-display font-black text-sm flex items-center justify-center shadow">01</div>
+              <span class="text-xs font-display font-extrabold text-slate-600 bg-white px-3 py-1 rounded-xl border border-slate-200">2 min</span>
             </div>
+            <h3 class="font-display font-extrabold text-xl text-brand-navy mb-2">Calentamiento</h3>
             <p class="text-sm text-slate-600 leading-relaxed">
-              Activación articular suave y respiración para preparar cuello, espalda y caderas antes de moverte, especialmente útil si vienes de estar sentado.
+              Activación articular suave y respiración para preparar cuello, espalda y caderas antes de moverte, ideal si vienes de estar sentado.
             </p>
           </div>
 
-          <div class="rounded-3xl bg-brand-surface border-2 border-brand-orange p-6 shadow-sm">
-            <div class="w-10 h-10 rounded-2xl bg-brand-orange text-white font-display font-black text-sm flex items-center justify-center mb-4">02</div>
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="font-display font-extrabold text-lg text-brand-navy">Bloque Principal</h3>
-              <span class="text-xs font-bold text-brand-orange bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-200">8–10 min</span>
+          <div class="bento-card rounded-3xl bg-white border-2 border-brand-orange p-7 shadow-premium relative">
+            <div class="flex items-center justify-between mb-5">
+              <div class="w-11 h-11 rounded-2xl bg-brand-orange text-white font-display font-black text-sm flex items-center justify-center shadow-md shadow-orange-500/25">02</div>
+              <span class="text-xs font-display font-extrabold text-brand-orangeDark bg-orange-50 px-3 py-1 rounded-xl border border-orange-200">8–10 min</span>
             </div>
+            <h3 class="font-display font-extrabold text-xl text-brand-navy mb-2">Bloque Principal</h3>
             <p class="text-sm text-slate-600 leading-relaxed">
-              El movimiento o circuito clave del día con clip de demostración, <strong class="text-brand-navy">error típico que evitar</strong> y <strong class="text-brand-navy">variante fácil</strong> por si tienes rigidez.
+              El circuito clave del día con clip de demostración, <strong class="text-brand-navy">error típico que evitar</strong> y <strong class="text-brand-navy">3 intensidades</strong> (Suave, Intermedio e Intenso).
             </p>
           </div>
 
-          <div class="rounded-3xl bg-brand-surface border border-slate-200 p-6">
-            <div class="w-10 h-10 rounded-2xl bg-brand-navy text-white font-display font-black text-sm flex items-center justify-center mb-4">03</div>
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="font-display font-extrabold text-lg text-brand-navy">Vuelta a la Calma</h3>
-              <span class="text-xs font-bold text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200">2 min</span>
+          <div class="bento-card rounded-3xl bg-brand-surface border border-slate-200 p-7">
+            <div class="flex items-center justify-between mb-5">
+              <div class="w-11 h-11 rounded-2xl bg-brand-navy text-white font-display font-black text-sm flex items-center justify-center shadow">03</div>
+              <span class="text-xs font-display font-extrabold text-slate-600 bg-white px-3 py-1 rounded-xl border border-slate-200">2 min</span>
             </div>
+            <h3 class="font-display font-extrabold text-xl text-brand-navy mb-2">Vuelta a la Calma</h3>
             <p class="text-sm text-slate-600 leading-relaxed">
-              Descarga final y registro rápido en tu checklist diario para fijar el hábito sin terminar agotado.
+              Descarga final y registro en 1 clic en tu calendario sincronizado para visualizar tu racha y consolidar el hábito.
             </p>
           </div>
         </div>
@@ -254,28 +380,28 @@
     <section id="prueba-gratis" class="py-16 sm:py-20 bg-brand-surface border-b border-slate-200/80">
       <div class="max-w-5xl mx-auto px-4 sm:px-6">
         <div class="text-center max-w-2xl mx-auto mb-10">
-          <span class="inline-block text-xs font-display font-extrabold uppercase tracking-wider text-brand-navy bg-slate-200/80 px-3 py-1 rounded-full mb-3">
-            Prueba el método antes de decidir
+          <span class="inline-block text-xs font-display font-extrabold uppercase tracking-wider text-brand-navy bg-slate-200/80 px-3.5 py-1 rounded-full mb-3">
+            Pruébalo antes de invertir un euro
           </span>
           <h2 class="font-display font-black text-2xl sm:text-4xl text-brand-navy tracking-tight mb-3">
             Mini-Reto Gratuito de 3 Días
           </h2>
           <p class="text-slate-600 text-sm sm:text-base">
-            Haz hoy mismo el <strong class="text-brand-navy">Día 1 completo</strong> con temporizador integrado. Introduce tu correo para desbloquear gratis los <strong class="text-brand-navy">Días 2 y 3</strong> al instante.
+            Haz hoy mismo el <strong class="text-brand-navy">Día 1 completo</strong> con clip y temporizador integrado. Deja tu correo abajo para desbloquear gratis los <strong class="text-brand-navy">Días 2 y 3</strong> al instante.
           </p>
         </div>
 
-        <div class="bg-white rounded-3xl border-2 border-brand-navy shadow-xl overflow-hidden">
+        <div class="bg-white rounded-3xl border-2 border-brand-navy shadow-premium overflow-hidden">
           <div class="bg-brand-navy px-4 sm:px-6 pt-4 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <button onclick="selectFreeTrialDay(1)" id="freeTab-1" class="px-4 py-2.5 rounded-t-2xl font-display font-extrabold text-xs sm:text-sm bg-white text-brand-navy cursor-pointer transition">
+            <div class="flex items-center gap-2 overflow-x-auto">
+              <button onclick="selectFreeTrialDay(1)" id="freeTab-1" class="px-4 py-2.5 rounded-t-2xl font-display font-extrabold text-xs sm:text-sm bg-white text-brand-navy cursor-pointer transition whitespace-nowrap">
                 Día 1 · Cuello y Postura (Gratis)
               </button>
-              <button onclick="selectFreeTrialDay(2)" id="freeTab-2" class="px-4 py-2.5 rounded-t-2xl font-display font-extrabold text-xs sm:text-sm bg-white/10 text-slate-300 hover:text-white cursor-pointer transition flex items-center gap-1.5">
+              <button onclick="selectFreeTrialDay(2)" id="freeTab-2" class="px-4 py-2.5 rounded-t-2xl font-display font-extrabold text-xs sm:text-sm bg-white/10 text-slate-300 hover:text-white cursor-pointer transition flex items-center gap-1.5 whitespace-nowrap">
                 <span id="freeLock-2">🔒</span>
                 <span>Día 2 · Tórax y Espalda</span>
               </button>
-              <button onclick="selectFreeTrialDay(3)" id="freeTab-3" class="px-4 py-2.5 rounded-t-2xl font-display font-extrabold text-xs sm:text-sm bg-white/10 text-slate-300 hover:text-white cursor-pointer transition flex items-center gap-1.5">
+              <button onclick="selectFreeTrialDay(3)" id="freeTab-3" class="px-4 py-2.5 rounded-t-2xl font-display font-extrabold text-xs sm:text-sm bg-white/10 text-slate-300 hover:text-white cursor-pointer transition flex items-center gap-1.5 whitespace-nowrap">
                 <span id="freeLock-3">🔒</span>
                 <span>Día 3 · Cadera y Lumbar</span>
               </button>
@@ -331,7 +457,7 @@
                 </h3>
               </div>
 
-              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-xs sm:text-sm text-slate-700">
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 text-xs sm:text-sm text-slate-700">
                 <p><strong class="text-brand-navy">1. Calentamiento (2 min):</strong> Círculos suaves de hombros atrás (10 reps) y respiración profunda sentado con espalda apoyada.</p>
                 <p id="freeMainStep"><strong class="text-brand-navy">2. Bloque Principal (6 min):</strong> Inclina lentamente la oreja derecha hacia el hombro derecho sin subir el hombro contrario. Mantén 30–45 seg por lado (3 rondas).</p>
                 <p><strong class="text-brand-navy">3. Vuelta a la calma (2 min):</strong> Retracción cervical suave (doble mentón) 8 repeticiones lentas.</p>
@@ -349,7 +475,7 @@
               </div>
 
               <div id="freeUnlockBox" class="pt-3 border-t border-slate-200">
-                <form onsubmit="unlockFreeDays(event)" class="bg-slate-900 text-white rounded-2xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <form onsubmit="unlockFreeDays(event)" class="bg-brand-navy text-white rounded-2xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shadow-md">
                   <div class="flex-1">
                     <p class="font-display font-extrabold text-xs sm:text-sm text-white">Desbloquea gratis los Días 2 y 3 ahora</p>
                     <p class="text-[11px] text-slate-300">Introduce tu correo para probar las 3 sesiones completas.</p>
@@ -400,140 +526,187 @@
           </button>
         </div>
 
-        <div id="landingSyllabusContent" class="bg-brand-surface rounded-3xl border border-slate-200 p-5 sm:p-8"></div>
+        <div id="landingSyllabusContent" class="bg-brand-surface rounded-3xl border border-slate-200 p-5 sm:p-8 shadow-sm"></div>
       </div>
     </section>
 
-    <!-- SECCIÓN DE PRECIOS -->
-    <section id="planes" class="py-16 sm:py-20 bg-brand-surface border-b border-slate-200/80">
+    <!-- SECCIÓN DE PRECIOS HIGH-CONVERSION -->
+    <section id="planes" class="py-16 sm:py-24 bg-brand-surface border-b border-slate-200/80">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <div class="text-center max-w-2xl mx-auto mb-12">
-          <span class="inline-block text-xs font-display font-extrabold uppercase tracking-wider text-brand-orange bg-orange-50 border border-orange-200 px-3 py-1 rounded-full mb-3">
-            Planes y Precios
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <span class="inline-block text-xs font-display font-extrabold uppercase tracking-wider text-brand-orange bg-orange-50 border border-orange-200 px-3.5 py-1 rounded-full mb-3">
+            Elige tu punto de partida
           </span>
           <h2 class="font-display font-black text-2xl sm:text-4xl text-brand-navy tracking-tight mb-3">
-            Empieza con el Reto de 30 Días o únete al Club Mensual
+            Empieza hoy mismo por menos de lo que cuesta una comida fuera
           </h2>
           <p class="text-slate-600 text-sm sm:text-base">
-            Acceso inmediato en todos los dispositivos. Sin permanencias ni letra pequeña.
+            Acceso inmediato en móvil, tablet y ordenador. Pago seguro procesado por Stripe, sin permanencias ni letra pequeña.
           </p>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-7 items-stretch">
-          <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 flex flex-col justify-between">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-7 items-stretch">
+          <!-- PLAN 1: RETO 30 DÍAS -->
+          <div class="bento-card bg-white rounded-3xl border border-slate-200 p-7 flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 font-display font-bold text-xs">Opción 1</span>
+              <div class="flex items-center justify-between mb-4">
+                <span class="px-3 py-1 rounded-xl bg-slate-100 text-slate-700 font-display font-extrabold text-xs">Opción 1</span>
                 <span class="text-xs font-semibold text-slate-500">Pago único</span>
               </div>
               <h3 class="font-display font-extrabold text-xl text-brand-navy mb-2">Reto 30 Días · Movilidad y Postura</h3>
-              <p class="text-xs sm:text-sm text-slate-500 mb-5">El plan cerrado de 30 días para soltar rigidez de cuello, espalda, cadera y tobillos en 10–15 min al día.</p>
-              <div class="flex items-baseline gap-1.5 mb-6">
-                <span class="font-display font-black text-4xl text-brand-navy">19 €</span>
+              <p class="text-xs sm:text-sm text-slate-500 mb-6">El plan cerrado de 30 días para soltar rigidez de cuello, espalda, cadera y tobillos en 10–15 min al día.</p>
+              <div class="flex items-baseline gap-2 mb-6 pb-6 border-b border-slate-100">
+                <span class="font-display font-black text-4xl sm:text-5xl text-brand-navy">19 €</span>
                 <span class="text-xs font-semibold text-slate-500">pago único · acceso completo</span>
               </div>
-              <ul class="space-y-3 text-sm text-slate-700 mb-7">
+              <ul class="space-y-3.5 text-sm text-slate-700 mb-8">
                 <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold mt-0.5">✓</span><span>Acceso inmediato a los <strong>30 días completos</strong> organizados por semanas.</span></li>
                 <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold mt-0.5">✓</span><span>Clips de demostración con error típico y 3 niveles de intensidad.</span></li>
-                <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold mt-0.5">✓</span><span>Checklist diario de progreso y temporizador integrado.</span></li>
+                <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold mt-0.5">✓</span><span>Checklist diario sincronizado en la nube y temporizador integrado.</span></li>
               </ul>
             </div>
-            <button onclick="openCheckout('reto30')" class="w-full py-3.5 px-5 rounded-2xl bg-brand-navy hover:bg-brand-navyLight text-white font-display font-extrabold text-sm transition cursor-pointer">
+            <button onclick="openCheckout('reto30')" class="w-full py-4 px-5 rounded-2xl bg-brand-navy hover:bg-brand-navyLight text-white font-display font-extrabold text-sm transition cursor-pointer">
               Elegir Reto 30 Días (19 €)
             </button>
           </div>
 
-          <div class="relative bg-brand-navy text-white rounded-3xl border-2 border-brand-orange p-6 sm:p-8 shadow-2xl flex flex-col justify-between lg:-translate-y-2">
-            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-brand-orange text-white font-display font-black text-[11px] uppercase tracking-wider px-4 py-1 rounded-full shadow whitespace-nowrap">
-              ★ Más Elegido · Todo Incluido
+          <!-- PLAN 2: PACK COMPLETO (ESTRELLA DE CONVERSIÓN) -->
+          <div class="relative bg-brand-navy text-white rounded-3xl border-2 border-brand-orange p-7 sm:p-8 shadow-2xl flex flex-col justify-between lg:-translate-y-3">
+            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-brand-orange to-amber-500 text-white font-display font-black text-[11px] uppercase tracking-wider px-4 py-1.5 rounded-full shadow-lg whitespace-nowrap">
+              ★ Recomendado · Mejor Relación Valor
             </div>
             <div>
-              <div class="flex items-center justify-between mb-3 mt-1">
-                <span class="px-2.5 py-1 rounded-lg bg-white/10 text-orange-300 font-display font-bold text-xs">Opción 2</span>
-                <span class="text-xs font-semibold text-slate-300">Pago único + Plan Anual</span>
+              <div class="flex items-center justify-between mb-4 mt-1">
+                <span class="px-3 py-1 rounded-xl bg-white/10 text-orange-300 font-display font-extrabold text-xs">Opción 2</span>
+                <span class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-lg">Ahorras 14 € hoy</span>
               </div>
               <h3 class="font-display font-extrabold text-2xl text-white mb-2">Pack Completo: Reto 30 Días + Club</h3>
-              <p class="text-xs sm:text-sm text-slate-300 mb-5">Llévate el sistema completo: movilidad, fuerza básica en casa sin pesas, rutinas exprés y comodines.</p>
-              <div class="flex items-baseline gap-2 mb-6">
-                <span class="font-display font-black text-4xl sm:text-5xl text-white">29 €</span>
-                <span class="text-sm text-slate-400 line-through">43 €</span>
-                <span class="text-xs font-semibold text-orange-400">acceso inmediato</span>
+              <p class="text-xs sm:text-sm text-slate-300 mb-6">Llévate el sistema completo de 12 meses: movilidad, fuerza básica en casa sin pesas, rutinas exprés y comodines.</p>
+              <div class="flex items-baseline gap-2.5 mb-6 pb-6 border-b border-white/10">
+                <span class="font-display font-black text-5xl text-white">29 €</span>
+                <span class="text-base text-slate-400 line-through">43 €</span>
+                <span class="text-xs font-semibold text-orange-400">pago único · todo abierto</span>
               </div>
-              <ul class="space-y-3 text-sm text-slate-200 mb-7">
+              <ul class="space-y-3.5 text-sm text-slate-200 mb-8">
                 <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold mt-0.5">✓</span><span><strong>Reto de 30 Días completo</strong> (Mes 1: Movilidad y Postura).</span></li>
                 <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold mt-0.5">✓</span><span><strong>Plan Anual del Club (Meses 2 al 12):</strong> Fuerza en casa y rutinas exprés.</span></li>
                 <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold mt-0.5">✓</span><span><strong>Rutinas Comodín incluidas:</strong> "Día malo 7 min" y "Viaje sin material".</span></li>
+                <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold mt-0.5">✓</span><span><strong>Biblioteca Base completa</strong> filtrable por zona corporal.</span></li>
               </ul>
             </div>
-            <button onclick="openCheckout('packCompleto')" class="w-full py-4 px-5 rounded-2xl bg-brand-orange hover:bg-brand-orangeDark text-white font-display font-extrabold text-sm sm:text-base shadow-lg shadow-orange-500/30 transition active:scale-95 cursor-pointer">
-              Empezar Pack Completo (29 €) →
+            <button onclick="openCheckout('packCompleto')" class="btn-shimmer w-full py-4 px-5 rounded-2xl bg-brand-orange hover:bg-brand-orangeDark text-white font-display font-extrabold text-sm sm:text-base shadow-glow-orange transition active:scale-95 cursor-pointer">
+              Desbloquear Pack Completo (29 €) →
             </button>
           </div>
 
-          <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 flex flex-col justify-between">
+          <!-- PLAN 3: CLUB MENSUAL -->
+          <div class="bento-card bg-white rounded-3xl border border-slate-200 p-7 flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 font-display font-bold text-xs">Opción 3</span>
+              <div class="flex items-center justify-between mb-4">
+                <span class="px-3 py-1 rounded-xl bg-slate-100 text-slate-700 font-display font-extrabold text-xs">Opción 3</span>
                 <span class="text-xs font-semibold text-slate-500">Suscripción flexible</span>
               </div>
               <h3 class="font-display font-extrabold text-xl text-brand-navy mb-2">Club Mensual 30D</h3>
-              <p class="text-xs sm:text-sm text-slate-500 mb-5">Para mantener la constancia todo el año con bloques temáticos nuevos cada mes y toda la biblioteca abierta.</p>
-              <div class="flex items-baseline gap-1.5 mb-6">
-                <span class="font-display font-black text-4xl text-brand-navy">12 €</span>
+              <p class="text-xs sm:text-sm text-slate-500 mb-6">Para mantener la constancia todo el año con bloques temáticos nuevos cada mes y toda la biblioteca abierta.</p>
+              <div class="flex items-baseline gap-2 mb-6 pb-6 border-b border-slate-100">
+                <span class="font-display font-black text-4xl sm:text-5xl text-brand-navy">12 €</span>
                 <span class="text-xs font-semibold text-slate-500">/ mes · cancela en 1 clic</span>
               </div>
-              <ul class="space-y-3 text-sm text-slate-700 mb-7">
+              <ul class="space-y-3.5 text-sm text-slate-700 mb-8">
                 <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold mt-0.5">✓</span><span><strong>1 bloque temático nuevo cada mes</strong> (12 meses estructurados).</span></li>
                 <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold mt-0.5">✓</span><span><strong>2 rutinas comodín fijas:</strong> "Día malo 7 min" y "Viaje sin material".</span></li>
                 <li class="flex items-start gap-2.5"><span class="text-brand-orange font-bold mt-0.5">✓</span><span>Sin permanencia: pausas o cancelas cuando quieras.</span></li>
               </ul>
             </div>
-            <button onclick="openCheckout('clubMensual')" class="w-full py-3.5 px-5 rounded-2xl bg-brand-navy hover:bg-brand-navyLight text-white font-display font-extrabold text-sm transition cursor-pointer">
+            <button onclick="openCheckout('clubMensual')" class="w-full py-4 px-5 rounded-2xl bg-brand-navy hover:bg-brand-navyLight text-white font-display font-extrabold text-sm transition cursor-pointer">
               Unirme al Club (12 €/mes)
             </button>
           </div>
+        </div>
+
+        <!-- BARRA DE SEGURIDAD DE PAGO -->
+        <div class="mt-10 text-center flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500 font-medium">
+          <span>🔒 Pago encriptado SSL 256-bit vía Stripe</span>
+          <span>⚡ Acceso automático a tu Área de Alumno</span>
+          <span>📱 Compatible con iOS, Android, Windows y Mac</span>
         </div>
       </div>
     </section>
 
     <!-- FAQ -->
-    <section id="faq" class="py-16 sm:py-20 bg-brand-surface">
+    <section id="faq" class="py-16 sm:py-20 bg-white">
       <div class="max-w-3xl mx-auto px-4 sm:px-6">
         <div class="text-center mb-10">
+          <span class="inline-block text-xs font-display font-extrabold uppercase tracking-wider text-brand-orange bg-orange-50 border border-orange-200 px-3 py-1 rounded-full mb-3">
+            Dudas frecuentes
+          </span>
           <h2 class="font-display font-black text-2xl sm:text-3xl text-brand-navy tracking-tight mb-2">Preguntas Frecuentes</h2>
-          <p class="text-sm text-slate-600">Resolvemos las dudas más habituales antes de empezar.</p>
+          <p class="text-sm text-slate-600">Todo claro antes de empezar tu Día 1.</p>
         </div>
 
         <div class="space-y-3">
-          <div class="faq-box bg-white rounded-2xl border border-slate-200 overflow-hidden">
-            <button onclick="toggleFaqItem(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-display font-bold text-sm sm:text-base text-brand-navy cursor-pointer">
+          <div class="faq-box bg-brand-surface rounded-2xl border border-slate-200 overflow-hidden transition">
+            <button onclick="toggleFaqItem(this)" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-display font-bold text-sm sm:text-base text-brand-navy cursor-pointer">
               <span>¿Necesito material o ir al gimnasio?</span>
               <span class="faq-symbol text-brand-orange font-black text-xl">+</span>
             </button>
-            <div class="faq-panel hidden px-5 pb-4 pt-3 border-t border-slate-100 text-sm text-slate-600 leading-relaxed">
+            <div class="faq-panel hidden px-6 pb-5 pt-3 border-t border-slate-200/70 text-sm text-slate-600 leading-relaxed">
               No. Todos los ejercicios del Reto de 30 Días y de los bloques del Club están diseñados para hacerse en casa usando solo tu peso corporal, una silla, una pared o una esterilla/toalla.
             </div>
           </div>
 
-          <div class="faq-box bg-white rounded-2xl border border-slate-200 overflow-hidden">
-            <button onclick="toggleFaqItem(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-display font-bold text-sm sm:text-base text-brand-navy cursor-pointer">
-              <span>¿Qué pasa si un día no tengo tiempo?</span>
+          <div class="faq-box bg-brand-surface rounded-2xl border border-slate-200 overflow-hidden transition">
+            <button onclick="toggleFaqItem(this)" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-display font-bold text-sm sm:text-base text-brand-navy cursor-pointer">
+              <span>¿Qué pasa si un día no tengo tiempo o llego reventado?</span>
               <span class="faq-symbol text-brand-orange font-black text-xl">+</span>
             </button>
-            <div class="faq-panel hidden px-5 pb-4 pt-3 border-t border-slate-100 text-sm text-slate-600 leading-relaxed">
+            <div class="faq-panel hidden px-6 pb-5 pt-3 border-t border-slate-200/70 text-sm text-slate-600 leading-relaxed">
               Las sesiones duran entre 10 y 15 minutos, y además dentro del Área de Alumno tienes el <strong>Modo "Día malo / Cero ganas" de 7 minutos</strong> para mantener la racha sin abandonar el hábito.
             </div>
           </div>
 
-          <div class="faq-box bg-white rounded-2xl border border-slate-200 overflow-hidden">
-            <button onclick="toggleFaqItem(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-display font-bold text-sm sm:text-base text-brand-navy cursor-pointer">
+          <div class="faq-box bg-brand-surface rounded-2xl border border-slate-200 overflow-hidden transition">
+            <button onclick="toggleFaqItem(this)" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-display font-bold text-sm sm:text-base text-brand-navy cursor-pointer">
               <span>¿Qué pasa cuando acabo los 30 días?</span>
               <span class="faq-symbol text-brand-orange font-black text-xl">+</span>
             </button>
-            <div class="faq-panel hidden px-5 pb-4 pt-3 border-t border-slate-100 text-sm text-slate-600 leading-relaxed">
+            <div class="faq-panel hidden px-6 pb-5 pt-3 border-t border-slate-200/70 text-sm text-slate-600 leading-relaxed">
               Al llegar al Día 30 tienes una evaluación final y puedes continuar con los <strong>Meses 2 al 12 dentro del Club Mensual 30D</strong> (fuerza en casa, rutinas exprés, espalda blindada y más) para seguir progresando todo el año.
             </div>
           </div>
+
+          <div class="faq-box bg-brand-surface rounded-2xl border border-slate-200 overflow-hidden transition">
+            <button onclick="toggleFaqItem(this)" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-display font-bold text-sm sm:text-base text-brand-navy cursor-pointer">
+              <span>¿Se guarda mi progreso si cambio del móvil al ordenador?</span>
+              <span class="faq-symbol text-brand-orange font-black text-xl">+</span>
+            </button>
+            <div class="faq-panel hidden px-6 pb-5 pt-3 border-t border-slate-200/70 text-sm text-slate-600 leading-relaxed">
+              Sí. Al crear tu cuenta gratuita en el Área de Alumno, tu racha de días completados y tus sesiones del Club se sincronizan automáticamente en la nube para que puedas entrenar desde cualquier dispositivo.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CIERRE DE CONVERSIÓN FINAL (CTA BOTTOM BANNER) -->
+    <section class="py-14 sm:py-16 bg-brand-navy text-white border-t border-slate-800">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+        <span class="inline-block text-xs font-display font-extrabold uppercase tracking-wider text-orange-400 mb-3">
+          Tu cuerpo dentro de 30 días te lo va a agradecer
+        </span>
+        <h2 class="font-display font-black text-2xl sm:text-4xl text-white tracking-tight mb-4">
+          Empieza hoy con 10 minutos. Sin excusas, sin gimnasio.
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto mb-7">
+          Prueba gratis el Día 1 ahora mismo o desbloquea el sistema completo para transformar tu movilidad y postura este mes.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+          <a href="#planes" class="btn-shimmer w-full sm:w-auto px-8 py-4 rounded-2xl bg-brand-orange hover:bg-brand-orangeDark text-white font-display font-extrabold text-sm sm:text-base shadow-glow-orange transition">
+            Ver Planes y Empezar →
+          </a>
+          <a href="#prueba-gratis" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white/10 hover:bg-white/15 text-white border border-white/15 font-display font-extrabold text-sm sm:text-base transition">
+            Probar Día 1 Gratis
+          </a>
         </div>
       </div>
     </section>
@@ -846,9 +1019,9 @@
     </div>
   </section>
 
-  <!-- MODAL DE INICIO DE SESIÓN / REGISTRO DEL ALUMNO (SUPABASE AUTH) -->
+<!-- MODAL DE INICIO DE SESIÓN / REGISTRO DEL ALUMNO (SUPABASE AUTH) -->
   <div id="studentAuthModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full border border-slate-200/80 shadow-[0_25px_70px_-15px_rgba(9,13,22,0.5)] overflow-hidden">
       <div class="bg-brand-navy text-white p-5 flex items-center justify-between">
         <div>
           <span class="text-[10px] font-display font-extrabold uppercase tracking-wider text-brand-orange">Acceso Sincronizado · Método 30D</span>
@@ -913,7 +1086,7 @@
 
   <!-- MODAL PRIVADO DE PRODUCCIÓN, VÍDEOS Y PAGOS (EXCLUSIVO ÁLEX & D4RIXZ) -->
   <div id="creatorConfigModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-3xl w-full border border-slate-200 shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col">
+    <div class="bg-white rounded-3xl max-w-3xl w-full border border-slate-200/80 shadow-[0_25px_70px_-15px_rgba(9,13,22,0.5)] overflow-hidden my-auto max-h-[90vh] flex flex-col">
       <div class="bg-brand-navy text-white p-5 flex items-center justify-between shrink-0">
         <div>
           <span class="text-[10px] font-display font-extrabold uppercase tracking-wider text-brand-orange">Acceso Privado · Equipo Álex & D4rixz</span>
@@ -2046,7 +2219,7 @@
       } else {
         document.getElementById('creatorPinGate').classList.remove('hidden');
         document.getElementById('creatorPanelBody').classList.add('hidden');
-        document.getElementById('creatorPinInput').value = '';
+        if(document.getElementById('creatorAdminEmail')) document.getElementById('creatorAdminEmail').value = '';
       }
       modal.classList.remove('hidden');
     }
